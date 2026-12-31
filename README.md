@@ -6,9 +6,13 @@ Claude Code에서 쓰는 스킬과 에이전트를 만들고, 전역이나 워�
 |---|---|---|
 | [next-task](skills/next-task/SKILL.md) | 스킬 | 저장소 상태를 보고 다음 작업을 골라 PR까지 진행 |
 | [land](skills/land/SKILL.md) | 스킬 | 지정한 PR을 순서대로 병합하고, 요청하면 배포까지 확인 |
+| [research-round](skills/research-round/SKILL.md) | 스킬 | 주제 하나를 1차 출처와 실험으로 조사하고 기록 |
+| [research-recheck](skills/research-recheck/SKILL.md) | 스킬 | 전에 조사한 내용이 아직 맞는지 확인해 달라진 것만 수정 |
 | [skill-writing](skills/skill-writing/SKILL.md) | 스킬 | 좋은 스킬을 만들고 고치는 방법 |
 | [agent-writing](skills/agent-writing/SKILL.md) | 스킬 | 좋은 에이전트를 만들고 고치는 방법 |
 | [pr-reviewer](agents/pr-reviewer.md) | 에이전트 | PR을 작성자와 독립적으로 검토 |
+| [source-finder](agents/source-finder.md) | 에이전트 | 질문 하나의 답을 1차 출처에서 원문 인용과 함께 찾기 |
+| [claim-checker](agents/claim-checker.md) | 에이전트 | 글의 주장을 출처와 독립적으로 대조 |
 
 ## 설치
 
