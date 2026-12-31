@@ -91,6 +91,25 @@ def installed():
     return found
 
 
+def uses_of(log, called, look=True):
+    """(시각, 세션, 프로젝트, 종류, 이름, 직접|자동). look이 거짓이면 프로젝트 폴더를 열어 보지 않는다."""
+    uses, last_command = [], {}
+    for at, session, cwd, kind, name, _ in log:
+        # 내장 명령(/model 등)은 세지 않는다. 프로젝트 스킬은 그 폴더에 있는지로 구분한다.
+        if kind == "command" and (name in called or (look and (Path(cwd) / ".claude/skills" / name).is_dir())):
+            uses.append((at, session, cwd, "skill", name, "직접"))
+            last_command[session] = name
+        elif kind == "prompt":
+            last_command.pop(session, None)
+        elif kind in ("skill", "agent"):
+            # 직접 입력한 /이름 뒤에 같은 스킬 호출이 바로 기록되면 한 번으로 센다.
+            if kind == "skill" and last_command.get(session) == name:
+                last_command.pop(session)
+                continue
+            uses.append((at, session, cwd, kind, name, "자동"))
+    return uses
+
+
 def short(text, n=160):
     text = re.sub(r"\s+", " ", text)
     return text if len(text) <= n else text[: n - 1] + "…"
@@ -118,20 +137,7 @@ def main():
     have = installed()
     called = {n for *_, k, n, _ in log if k == "skill"} | {n for k, n in have if k == "skill"}
 
-    # 직접 입력한 /이름 뒤에 같은 스킬 호출이 바로 기록되면 한 번으로 센다.
-    uses, last_command = [], {}
-    for at, session, cwd, kind, name, text in log:
-        # 내장 명령(/model 등)은 세지 않는다. 프로젝트 스킬은 그 폴더에 있는지로 구분한다.
-        if kind == "command" and (name in called or (Path(cwd) / ".claude/skills" / name).is_dir()):
-            uses.append((at, session, cwd, "skill", name, "직접"))
-            last_command[session] = name
-        elif kind == "prompt":
-            last_command.pop(session, None)
-        elif kind in ("skill", "agent"):
-            if kind == "skill" and last_command.get(session) == name:
-                last_command.pop(session)
-                continue
-            uses.append((at, session, cwd, kind, name, "자동"))
+    uses = uses_of(log, called)
 
     if a.name:
         said = defaultdict(list)
