@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+root=$(git rev-parse --show-toplevel)
+"$root/bin/skills" check
+"$root/bin/skills" check-push "$1"
