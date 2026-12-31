@@ -41,6 +41,12 @@ bin/skills check
 
 `local/`은 git에서 제외됩니다. 백업도 되지 않으니 필요하면 따로 보관하세요.
 
+이 저장소를 고칠 때는 클론한 뒤 한 번 훅을 켜세요. `git push`할 때마다 올라갈 커밋을 검사해 문제가 있으면 막습니다.
+
+```bash
+git config core.hooksPath .githooks
+```
+
 `check`는 형식과 함께 공개 파일에 홈 폴더 경로, 이메일, 사설 IP, 비밀 키가 있는지 검사합니다. 공개하면 안 되는 프로젝트 이름은 `local/private-words.txt`에 한 줄에 하나씩 적으면 함께 찾습니다. 모든 비밀을 찾아내지는 못하니 올리기 전에 diff도 확인하세요.
 
 ## 라이선스

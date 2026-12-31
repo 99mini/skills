@@ -13,7 +13,7 @@ NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 SECRETS = [
     ("홈 폴더 경로", re.compile(r"/(?:Users|home)/[A-Za-z0-9._-]+")),
     ("외장 볼륨 경로", re.compile(r"/Volumes/[A-Za-z0-9._-]+")),
-    ("이메일", re.compile(r"[\w.+-]+@[\w-]+\.[A-Za-z][\w.-]+")),
+    ("이메일", re.compile(r"(?!noreply@)(?<![\w.+-])[\w.+-]+@(?!users\.noreply\.github\.com)[\w-]+\.[A-Za-z][\w.-]+")),
     ("비밀 키", re.compile(r"gh[pousr]_\w{20,}|github_pat_\w{20,}|sk-[\w-]{20,}|AKIA[A-Z0-9]{16}|BEGIN [A-Z ]*PRIVATE KEY")),
     ("사설 IP", re.compile(r"\b(?:10\.\d+|192\.168|172\.(?:1[6-9]|2\d|3[01])|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.\d+\.\d+\b")),
 ]
@@ -169,6 +169,57 @@ def check_item(i):
     return out
 
 
+def private_words():
+    """워크트리에는 local/이 없으므로 원래 작업 폴더의 목록도 읽는다."""
+    common = git(ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()
+    words = set()
+    for base in {ROOT, Path(common).parent}:
+        f = base / "local" / "private-words.txt"
+        if f.exists():
+            words |= {w.strip().lower() for w in f.read_text(encoding="utf-8").splitlines() if w.strip() and w[0] != "#"}
+    return words
+
+
+def leaks(line, words):
+    # 찾은 값은 로그에 다시 남지 않도록 돌려주지 않는다.
+    found = [f"공개하면 안 되는 {label} 같습니다." for label, rx in SECRETS if rx.search(line)]
+    if any(w in line.lower() for w in words):
+        found.append("private-words.txt의 단어가 있습니다.")
+    return found
+
+
+def check_push(a):
+    """git pre-push 훅. 아직 원격에 없는 커밋의 추가된 줄, 메시지, 작성자를 검사한다."""
+    words, out = private_words(), []
+    for ref in sys.stdin.read().splitlines():
+        local_ref, sha, remote_ref, _ = ref.split()
+        if not sha.strip("0"):
+            continue  # 원격 브랜치 삭제
+        out += [f"{remote_ref}: 이름에 {p}" for p in leaks(remote_ref, words)]
+        revs = git(ROOT, "rev-list", sha, "--not", f"--remotes={a.remote}")
+        if revs.returncode:
+            raise Fail("푸시할 커밋을 읽지 못했습니다.")
+        for rev in revs.stdout.split():
+            # core.quotePath를 꺼야 한글 파일 이름도 그대로 검사된다.
+            show = subprocess.run(["git", "-C", str(ROOT), "-c", "core.quotePath=false", "show", "-m", "--no-color",
+                                   "--no-ext-diff", "--no-textconv", "--text", "--unified=0",
+                                   "--format=%an <%ae>%n%cn <%ce>%n%B", rev], capture_output=True)
+            if show.returncode:
+                raise Fail(f"{rev[:7]}: 커밋을 읽지 못했습니다.")
+            where = "커밋 정보"
+            for line in show.stdout.decode("utf-8", errors="ignore").splitlines():
+                if line.startswith("diff --git "):
+                    where = line.rsplit(" b/", 1)[-1]
+                    if where.startswith("local/"):
+                        out.append(f"{rev[:7]} {where}: local/ 파일이 커밋에 있습니다.")
+                    out += [f"{rev[:7]}: 파일 이름에 {p}" for p in leaks(where, words)]
+                elif where == "커밋 정보" or line.startswith("+"):
+                    text = line if where == "커밋 정보" else line[1:]
+                    out += [f"{rev[:7]} {where}: {p}" for p in leaks(text, words)]
+    if out:
+        raise Fail("푸시를 막았습니다. 나중에 지워도 기록에 남으니 커밋 자체를 고치세요.\n" + "\n".join(dict.fromkeys(out)))
+
+
 def check(_):
     found = items()
     out = [p for i in found for p in check_item(i)]
@@ -177,10 +228,7 @@ def check(_):
         if (i.kind, i.name) in seen:
             out.append(f"{i.name}: 공개와 로컬에 같은 이름이 있습니다.")
         seen.add((i.kind, i.name))
-    words_file = ROOT / "local" / "private-words.txt"
-    words = []
-    if words_file.exists():
-        words = [w.strip().lower() for w in words_file.read_text(encoding="utf-8").splitlines() if w.strip() and w[0] != "#"]
+    words = private_words()
     tracked = git(ROOT, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
     if tracked.returncode:
         raise Fail("git으로 공개 파일 목록을 읽지 못했습니다.")
@@ -191,10 +239,7 @@ def check(_):
         if not path.is_file():
             continue
         for n, line in enumerate(path.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
-            # 찾은 값은 로그에 다시 남지 않도록 출력하지 않는다.
-            out += [f"{name}:{n}: 공개하면 안 되는 {label} 같습니다." for label, rx in SECRETS if rx.search(line)]
-            if any(w in line.lower() for w in words):
-                out.append(f"{name}:{n}: private-words.txt의 단어가 있습니다.")
+            out += [f"{name}:{n}: {p}" for p in leaks(line, words)]
     if out:
         raise Fail("\n".join(out))
     print(f"이상 없음: {len(found)}개")
@@ -226,6 +271,9 @@ def main():
         if cmd == "install":
             c.add_argument("--copy", action="store_true", help="링크 대신 복사(팀 저장소에 커밋할 때)")
     s.add_parser("check", help="형식과 공개하면 안 되는 정보 검사").set_defaults(fn=check)
+    c = s.add_parser("check-push", help="git pre-push 훅에서 사용")
+    c.set_defaults(fn=check_push)
+    c.add_argument("remote")
     c = s.add_parser("new", help="새 스킬 또는 에이전트")
     c.set_defaults(fn=new)
     c.add_argument("kind", choices=["skill", "agent"])
