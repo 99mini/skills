@@ -100,6 +100,7 @@ class CliTest(unittest.TestCase):
         good = git("rev-parse", "HEAD").stdout.strip()
         note = self.root / "note.md"
         secret = "192.168" + ".0.7"
+        word = "비밀" + "앱"
 
         with self.subTest("지운 비밀도 기록에 남는다"):
             note.write_text(secret)
@@ -122,10 +123,10 @@ class CliTest(unittest.TestCase):
             git("reset", "-q", "--hard", good)
         with self.subTest("워크트리에서도 원래 폴더의 단어 목록을 쓴다"):
             (self.root / "local").mkdir(exist_ok=True)
-            (self.root / "local/private-words.txt").write_text("비밀앱\n")
+            (self.root / "local/private-words.txt").write_text(word + "\n")
             tree = self.tmp / "tree"
             git("worktree", "add", "-q", str(tree))
-            (tree / "비밀앱.md").write_text("x")
+            (tree / f"{word}.md").write_text("x")
             git("add", "-A", cwd=tree)
             git("commit", "-qm", "docs: x", cwd=tree)
             self.assertFalse(push(tree)[0])
