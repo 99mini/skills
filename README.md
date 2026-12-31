@@ -9,6 +9,7 @@ Claude Code에서 쓰는 스킬과 에이전트를 만들고, 전역이나 워�
 | [research-round](skills/research-round/SKILL.md) | 스킬 | 주제 하나를 1차 출처와 실험으로 조사하고 기록 |
 | [research-recheck](skills/research-recheck/SKILL.md) | 스킬 | 전에 조사한 내용이 아직 맞는지 확인해 달라진 것만 수정 |
 | [skill-writing](skills/skill-writing/SKILL.md) | 스킬 | 좋은 스킬을 만들고 고치는 방법 |
+| [skill-audit](skills/skill-audit/SKILL.md) | 스킬 | 세션 기록에서 스킬 사용 빈도와 효용을 점검해 개선 제안 |
 | [agent-writing](skills/agent-writing/SKILL.md) | 스킬 | 좋은 에이전트를 만들고 고치는 방법 |
 | [pr-reviewer](agents/pr-reviewer.md) | 에이전트 | PR을 작성자와 독립적으로 검토 |
 | [source-finder](agents/source-finder.md) | 에이전트 | 질문 하나의 답을 1차 출처에서 원문 인용과 함께 찾기 |
