@@ -21,28 +21,55 @@ Claude Code에서 쓰는 스킬과 에이전트를 만들고, 전역이나 워�
 
 ## 설치
 
-Python 3.9 이상과 git이 필요합니다. GitHub의 PR과 이슈를 다루는 항목은 로그인된 [GitHub CLI](https://cli.github.com)도 사용합니다.
+git만 있으면 됩니다. 저장소를 계속 둘 곳에 클론한 뒤 설치할 이름을 적으세요. 이름 없이 실행하면 고를 수 있는 이름이 나옵니다.
+
+macOS, Linux:
 
 ```bash
-bin/skills list
-bin/skills install next-task land pr-reviewer    # 전역: ~/.claude
-bin/skills install land --project ~/dev/my-app   # 그 워크스페이스에만
-bin/skills install --all                         # 공개와 로컬 모두
-bin/skills uninstall land
+git clone https://github.com/99mini/skills.git
+cd skills
+./install.sh next-task land pr-reviewer          # 전역: ~/.claude
+./install.sh --project ~/dev/my-app land         # 그 워크스페이스에만
+./install.sh --all                               # 전부
+./install.sh --uninstall land
 ```
 
-설치하면 이 저장소를 가리키는 링크가 생기므로, 여기서 고치면 바로 반영됩니다. 이미 있는 다른 파일은 덮어쓰지 않습니다. 워크스페이스에 만든 링크는 `.git/info/exclude`에 등록되어 커밋되지 않습니다. 팀과 공유하려면 `--copy --project <폴더>`로 복사해 커밋하세요.
+Windows PowerShell:
+
+```powershell
+git clone https://github.com/99mini/skills.git
+cd skills
+powershell -ExecutionPolicy Bypass -File .\install.ps1 next-task land pr-reviewer
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -Project C:\dev\my-app land
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -All
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -Uninstall land
+```
+
+`-ExecutionPolicy Bypass`는 이 실행에만 적용되고 컴퓨터의 설정을 바꾸지 않습니다.
+
+설치하면 이 저장소를 가리키는 링크가 생기므로 `git pull`만 하면 업데이트됩니다. Windows의 에이전트는 복사본이라 `git pull` 뒤에 다시 설치해야 합니다. 이미 있는 다른 파일은 덮어쓰지 않습니다. 워크스페이스에 설치한 것은 `.git/info/exclude`에 등록되어 커밋되지 않습니다.
+
+일부 항목은 쓸 때 필요한 것이 더 있습니다.
+
+- GitHub의 PR과 이슈를 다루는 항목: 로그인된 [GitHub CLI](https://cli.github.com)
+- `skill-audit`: Python 3.9 이상
 
 같은 이름이 양쪽에 있으면 스킬은 전역이, 에이전트는 워크스페이스가 우선합니다.
 
 ## 새로 만들기
+
+이 저장소를 고치거나 나만 쓰는 스킬을 만들 때는 `bin/skills`를 씁니다. Python 3.9 이상이 필요합니다.
 
 ```bash
 bin/skills new skill my-skill            # 공개
 bin/skills new skill my-skill --local    # 나만 사용
 bin/skills new agent my-agent --local
 bin/skills check
+bin/skills install my-skill              # local/에 있는 것도 설치
+bin/skills list                          # 목록과 설치 상태
 ```
+
+팀과 공유하려면 `bin/skills install my-skill --copy --project <폴더>`로 복사해 커밋하세요.
 
 `local/`은 git에서 제외됩니다. 백업도 되지 않으니 필요하면 따로 보관하세요.
 
