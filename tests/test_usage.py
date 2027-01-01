@@ -33,7 +33,7 @@ class UsageTest(unittest.TestCase):
             f = self.home / f"projects/p/{i}.jsonl"
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_text("\n".join(lines), encoding="utf-8")
-        r = subprocess.run([sys.executable, SCRIPT, *args], capture_output=True, text=True,
+        r = subprocess.run([sys.executable, SCRIPT, *args], capture_output=True, encoding="utf-8",
                            env={**os.environ, "CLAUDE_CONFIG_DIR": str(self.home)})
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout
@@ -50,6 +50,7 @@ class UsageTest(unittest.TestCase):
 
     def test_ignores_old_temporary_and_built_in(self):
         lines = [self.call("old", days=60), self.call("trial", cwd="/private/tmp/x"),
+                 self.call("trial", cwd="C:\\Users" + "\\me\\AppData\\Local\\Temp\\x"),
                  self.line("user", "<command-name>/model</command-name>"), self.line("user", "안녕")]
         out = self.usage(lines)
         for name in ("old", "trial", "model"):
@@ -58,11 +59,11 @@ class UsageTest(unittest.TestCase):
     def test_shows_unused_installed_skill_and_reaction(self):
         (self.home / "skills/idle").mkdir(parents=True)
         (self.home / "skills/idle/SKILL.md").write_text("x")
-        lines = [self.line("user", "병합해줘"), self.call("land"), self.line("user", "아니 12번만")]
+        lines = [self.line("user", "병합해줘"), self.call("land"), self.line("user", "아니 12번만 🙏")]
         self.assertIn("idle (설치", self.usage(lines))
         out = self.usage(lines, "--name", "land")
         self.assertIn("요청: 병합해줘", out)
-        self.assertIn("직후: 아니 12번만", out)
+        self.assertIn("직후: 아니 12번만 🙏", out)
 
 
 if __name__ == "__main__":

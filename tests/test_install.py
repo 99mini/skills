@@ -109,12 +109,13 @@ class InstallTest(unittest.TestCase):
                 self.run_install(*args, ok=False)
                 self.assertFalse(self.home.exists())
 
-    @unittest.skipIf(WINDOWS, "bin/skills는 심볼릭 링크를 쓴다")
     def test_manager_recognizes_the_same_links(self):
         self.run_install("land")
         env = {**os.environ, "CLAUDE_CONFIG_DIR": str(self.home)}
         manager = [sys.executable, str(self.root / "bin/skills")]
         subprocess.run([*manager, "install", "land", "next-task"], env=env, check=True, capture_output=True)
+        listed = subprocess.run([*manager, "list"], env=env, check=True, capture_output=True, encoding="utf-8").stdout
+        self.assertEqual(listed.count("설치됨"), 2, listed)
         self.run_install("--uninstall", "land", "next-task")
         self.assertEqual(list((self.home / "skills").iterdir()), [])
 

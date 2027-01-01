@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 jobs:
-  install:
+  test:
     strategy:
       fail-fast: false
       matrix:
@@ -15,17 +15,17 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tests/test_install.py -v
+      - run: python3 -m unittest discover -s tests -v
         shell: bash
-  # main의 규칙은 check만 요구하므로 install의 실패도 여기서 막는다.
+  # main의 규칙은 check만 요구하므로 test의 실패도 여기서 막는다.
   check:
-    needs: install
+    needs: test
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: OS별 설치 결과
+      - name: OS별 테스트 결과
         env:
-          RESULT: ${{ needs.install.result }}
+          RESULT: ${{ needs.test.result }}
         run: test "$RESULT" = success
       - name: PR 제목 (Conventional Commits)
         if: github.event_name == 'pull_request'
@@ -38,4 +38,3 @@ jobs:
           fi
       - uses: actions/checkout@v4
       - run: bin/skills check
-      - run: python3 -m unittest discover -s tests

@@ -1,5 +1,13 @@
 #!/bin/sh
 set -e
 root=$(git rev-parse --show-toplevel)
-"$root/bin/skills" check
-"$root/bin/skills" check-push "$1"
+# Windows에는 python3가 없거나, 스토어 안내만 하는 가짜가 있다. 실제로 실행되는 것을 쓴다.
+for python in python3 python "py -3"; do
+  if $python -c 'import sys; sys.exit(sys.version_info < (3, 9))' </dev/null >/dev/null 2>&1; then
+    $python "$root/bin/skills" check
+    $python "$root/bin/skills" check-push "$1"
+    exit 0
+  fi
+done
+echo "푸시 전 검사를 실행할 Python 3.9 이상을 찾지 못해 푸시를 막았습니다." >&2
+exit 1

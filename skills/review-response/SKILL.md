@@ -64,10 +64,12 @@ query($owner:String!,$repo:String!,$pr:Int!,$endCursor:String){
 푸시한 뒤에 단다. 먼저 달면 답글이 가리키는 커밋이 없다.
 
 ```bash
-gh api "repos/{owner}/{repo}/pulls/<번호>/comments/<첫 댓글의 databaseId>/replies" -f body="<답글>"
+gh api "repos/{owner}/{repo}/pulls/<번호>/comments/<첫 댓글의 databaseId>/replies" -F "body=@<답글을 쓴 임시 파일>"
 ```
 
-줄에 달린 지적은 그 스레드에, 총평과 대화의 지적은 PR 댓글 하나(`gh pr comment <번호> --body-file -`)에 모아 답한다. 권한이나 승인 문제로 막히면 우회하지 말고 초안을 보고에 싣는다.
+답글을 명령줄에 직접 적으면 백틱과 `$`가 셸에서 실행될 수 있다.
+
+줄에 달린 지적은 그 스레드에, 총평과 대화의 지적은 PR 댓글 하나(`gh pr comment <번호> --body-file <파일>`)에 모아 답한다. 권한이나 승인 문제로 막히면 우회하지 말고 초안을 보고에 싣는다.
 
 - 고침: 커밋과 무엇이 달라졌는지 한두 문장
 - 이미 해결됨: 해결한 커밋
