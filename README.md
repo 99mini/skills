@@ -9,6 +9,7 @@ Claude Code에서 쓰는 스킬과 에이전트를 만들고, 전역이나 워�
 | [deps-sweep](skills/deps-sweep/SKILL.md) | 스킬 | 의존성 봇 PR과 보안 알림을 모아 묶고, 깨지는 것은 나누고, 해소된 것은 닫기 |
 | [research-round](skills/research-round/SKILL.md) | 스킬 | 주제 하나를 1차 출처와 실험으로 조사하고 기록 |
 | [research-recheck](skills/research-recheck/SKILL.md) | 스킬 | 전에 조사한 내용이 아직 맞는지 확인해 달라진 것만 수정 |
+| [test-writing](skills/test-writing/SKILL.md) | 스킬 | 코드가 틀리면 실패하는 테스트를 쓰고, 일부러 망가뜨려 확인 |
 | [skill-writing](skills/skill-writing/SKILL.md) | 스킬 | 좋은 스킬을 만들고 고치는 방법 |
 | [skill-audit](skills/skill-audit/SKILL.md) | 스킬 | 세션 기록에서 스킬 사용 빈도와 효용을 점검해 개선 제안, 점검할 때 디스코드 알림(선택) |
 | [agent-writing](skills/agent-writing/SKILL.md) | 스킬 | 좋은 에이전트를 만들고 고치는 방법 |
