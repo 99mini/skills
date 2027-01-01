@@ -5,6 +5,7 @@ Claude Code에서 쓰는 스킬과 에이전트를 만들고, 전역이나 워�
 | 이름 | 종류 | 하는 일 |
 |---|---|---|
 | [next-task](skills/next-task/SKILL.md) | 스킬 | 저장소 상태를 보고 다음 작업을 골라 PR까지 진행 |
+| [pr-writing](skills/pr-writing/SKILL.md) | 스킬 | 변경을 목적별 커밋으로 나누고, 처음 보는 사람이 이해할 PR 작성 |
 | [land](skills/land/SKILL.md) | 스킬 | 지정한 PR을 순서대로 병합하고, 요청하면 배포까지 확인 |
 | [review-response](skills/review-response/SKILL.md) | 스킬 | 받은 리뷰 지적을 코드에서 확인해 고치거나, 근거를 들어 답변 |
 | [deps-sweep](skills/deps-sweep/SKILL.md) | 스킬 | 의존성 봇 PR과 보안 알림을 모아 묶고, 깨지는 것은 나누고, 해소된 것은 닫기 |
@@ -19,7 +20,7 @@ Claude Code에서 쓰는 스킬과 에이전트를 만들고, 전역이나 워�
 
 ## 설치
 
-Python 3.9 이상과 git이 필요합니다. `next-task`, `land`, `deps-sweep`, `pr-reviewer`는 로그인된 [GitHub CLI](https://cli.github.com)도 사용합니다.
+Python 3.9 이상과 git이 필요합니다. GitHub의 PR과 이슈를 다루는 항목은 로그인된 [GitHub CLI](https://cli.github.com)도 사용합니다.
 
 ```bash
 bin/skills list
