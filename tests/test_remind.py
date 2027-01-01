@@ -15,6 +15,7 @@ import remind  # noqa: E402
 NOW = datetime.now().astimezone()
 
 
+@unittest.skipIf(os.name == "nt", "macOS 전용 기능")
 class RemindTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

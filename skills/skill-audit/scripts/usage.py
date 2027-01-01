@@ -15,7 +15,7 @@ COMMAND = re.compile(r"<command-name>/?([^<\s]+)</command-name>")
 ARGS = re.compile(r"<command-args>(.*?)</command-args>", re.S)
 # 사람이 쓴 말이 아닌 사용자 메시지
 NOISE = ("<local-command", "<task-notification", "<bash-", "[Request interrupted", "Caveat:", "This session is being continued")
-TEMP = re.compile(r"^(/private)?/(tmp|var/folders)/")
+TEMP = re.compile(r"^(/private)?/(tmp|var/folders)/|^[a-z]:[/\\].*[/\\]AppData[/\\]Local[/\\]Temp[/\\]", re.I)
 
 
 def text_of(message):
@@ -120,6 +120,7 @@ def project(cwd):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows의 기본 인코딩은 이모지가 든 요청에서 멈춘다.
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--days", type=int, default=30)
     p.add_argument("--name", help="이 스킬이나 에이전트를 쓴 요청과 직후 반응")

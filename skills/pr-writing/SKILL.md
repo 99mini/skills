@@ -36,7 +36,7 @@ gh pr list --head "$(git branch --show-current)" --state open --json number,url,
 - 제목은 무엇이 달라지는지 구체적으로 쓴다. "버그 수정", "개선"은 나중에 찾을 수 없다. 저장소에 형식이 없으면 [Conventional Commits](https://www.conventionalcommits.org/)를 쓴다.
 - 본문은 제목만으로 이유를 알 수 없을 때 쓴다. 바꾼 이유, 버린 방법, 알려진 한계를 적고 파일 목록은 적지 않는다.
 
-여러 줄 메시지는 `git commit -F - <<'MSG'`로 넘긴다. 따옴표 안의 백틱과 `$`가 셸에서 실행되는 것을 막는다.
+여러 줄 메시지는 저장소 밖의 임시 파일에 쓰고 `git commit -F <파일>`로 넘긴다. 명령줄에 적으면 백틱과 `$`가 셸에서 실행될 수 있고, 여러 줄을 넘기는 문법도 셸마다 다르다.
 
 훅이 실패하면 원인을 고치고 다시 커밋한다. `--no-verify`로 넘기지 않는다. 이미 푸시한 커밋은 `--amend`나 리베이스로 바꾸지 않고 새 커밋을 더한다.
 
@@ -64,12 +64,10 @@ git diff origin/<기본 브랜치>...HEAD
 
 ```bash
 git push -u origin HEAD
-gh pr create --base <기본 브랜치> --title "<제목>" --body-file - <<'BODY'
-<본문>
-BODY
+gh pr create --base <기본 브랜치> --title "<제목>" --body-file <본문을 쓴 임시 파일>
 ```
 
-기존 PR은 `gh pr edit <번호> --body-file -`로 고친다. 먼저 `gh pr view <번호> --json body`로 지금 본문을 읽고, 사람이 더한 내용은 남긴다.
+기존 PR은 `gh pr edit <번호> --body-file <파일>`로 고친다. 먼저 `gh pr view <번호> --json body`로 지금 본문을 읽고, 사람이 더한 내용은 남긴다.
 
 푸시가 거절되면 원격에 다른 사람의 커밋이 있는지 본다. 강제 푸시는 사용자가 요청했을 때 `--force-with-lease`로만 한다.
 

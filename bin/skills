@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 SECRETS = [
-    ("홈 폴더 경로", re.compile(r"/(?:Users|home)/[A-Za-z0-9._-]+")),
+    ("홈 폴더 경로", re.compile(r"[/\\]+(?:Users|home)[/\\]+[A-Za-z0-9._-]+")),
     ("외장 볼륨 경로", re.compile(r"/Volumes/[A-Za-z0-9._-]+")),
     ("이메일", re.compile(r"(?!noreply@)(?<![\w.+-])[\w.+-]+@(?!users\.noreply\.github\.com)[\w-]+\.[A-Za-z][\w.-]+")),
     ("비밀 키", re.compile(r"gh[pousr]_\w{20,}|github_pat_\w{20,}|sk-[\w-]{20,}|AKIA[A-Z0-9]{16}|BEGIN [A-Z ]*PRIVATE KEY")),
@@ -76,12 +76,27 @@ def claude_dir(project):
     return p / ".claude"
 
 
+def is_link(path):
+    """install.ps1이 만든 정션도 링크로 본다. is_symlink()는 정션을 모른다."""
+    try:
+        os.readlink(path)
+    except OSError:
+        return False
+    return True
+
+
 def ours(path):
-    return path.is_symlink() and ROOT in Path(os.path.realpath(path)).parents
+    return is_link(path) and ROOT in Path(os.path.realpath(path)).parents
+
+
+def write(path, text):
+    """Windows에서도 UTF-8과 LF로 쓴다."""
+    with path.open("w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
 
 
 def git(cwd, *args):
-    return subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True)
+    return subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, encoding="utf-8")
 
 
 def exclude(target, project):
@@ -93,9 +108,9 @@ def exclude(target, project):
     top = Path(git(project, "rev-parse", "--show-toplevel").stdout.strip())
     f = Path(git(project, "rev-parse", "--path-format=absolute", "--git-path", "info/exclude").stdout.strip())
     f.parent.mkdir(parents=True, exist_ok=True)
-    old = f.read_text() if f.exists() else ""
+    old = f.read_text(encoding="utf-8") if f.exists() else ""
     sep = "" if not old or old.endswith("\n") else "\n"
-    f.write_text(f"{old}{sep}/{target.relative_to(top)}\n")
+    write(f, f"{old}{sep}/{target.relative_to(top).as_posix()}\n")
 
 
 def install(a):
@@ -113,12 +128,17 @@ def install(a):
     for i in chosen:
         t = i.target(base)
         t.parent.mkdir(parents=True, exist_ok=True)
-        if t.is_symlink():
+        if is_link(t):
             t.unlink()
         if a.copy:
             (shutil.copytree if i.path.is_dir() else shutil.copy2)(i.path, t)
         else:
-            t.symlink_to(i.path)
+            try:
+                t.symlink_to(i.path)
+            except OSError as e:
+                if os.name != "nt":
+                    raise
+                raise Fail(f"{t}: 링크를 만들지 못했습니다. Windows 설정에서 개발자 모드를 켜거나 install.ps1을 쓰세요. ({e.strerror})")
             if a.project is not None:
                 exclude(t, Path(a.project).expanduser().resolve())
         print(f"{'복사' if a.copy else '연결'}: {t}")
@@ -191,7 +211,7 @@ def leaks(line, words):
 def check_push(a):
     """git pre-push 훅. 아직 원격에 없는 커밋의 추가된 줄, 메시지, 작성자를 검사한다."""
     words, out = private_words(), []
-    for ref in sys.stdin.read().splitlines():
+    for ref in sys.stdin.buffer.read().decode("utf-8").splitlines():
         local_ref, sha, remote_ref, _ = ref.split()
         if not sha.strip("0"):
             continue  # 원격 브랜치 삭제
@@ -254,11 +274,13 @@ def new(a):
     doc = base / a.name / "SKILL.md" if a.kind == "skill" else base / f"{a.name}.md"
     doc.parent.mkdir(parents=True, exist_ok=True)
     tools = "tools: Read, Grep, Glob\n" if a.kind == "agent" else ""
-    doc.write_text(f"---\nname: {a.name}\ndescription: TODO 무엇을 하고 언제 쓰는지\n{tools}---\n\n# {a.name}\n", encoding="utf-8")
+    write(doc, f"---\nname: {a.name}\ndescription: TODO 무엇을 하고 언제 쓰는지\n{tools}---\n\n# {a.name}\n")
     print(doc)
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")  # Windows의 기본 인코딩은 한글이나 기호에서 멈출 수 있다.
     p = argparse.ArgumentParser(prog="skills", description=__doc__)
     s = p.add_subparsers(dest="cmd", required=True)
     for cmd, fn, text in (("install", install, "설치"), ("uninstall", uninstall, "설치 해제"), ("list", listing, "목록과 설치 상태")):

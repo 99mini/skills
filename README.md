@@ -19,6 +19,8 @@ Claude Code에서 쓰는 스킬과 에이전트를 만들고, 전역이나 워�
 | [source-finder](agents/source-finder.md) | 에이전트 | 질문 하나의 답을 1차 출처에서 원문 인용과 함께 찾기 |
 | [claim-checker](agents/claim-checker.md) | 에이전트 | 글의 주장을 출처와 독립적으로 대조 |
 
+운영체제별로 나누지 않고 모두 같은 파일을 macOS, Linux, Windows에서 씁니다. 한 OS에서만 되는 것은 `skill-audit`의 디스코드 알림(macOS)뿐이고, 없어도 점검은 됩니다.
+
 ## 설치
 
 git만 있으면 됩니다. 저장소를 계속 둘 곳에 클론한 뒤 설치할 이름을 적으세요. 이름 없이 실행하면 고를 수 있는 이름이 나옵니다.
@@ -58,7 +60,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -Uninstall land
 
 ## 새로 만들기
 
-이 저장소를 고치거나 나만 쓰는 스킬을 만들 때는 `bin/skills`를 씁니다. Python 3.9 이상이 필요합니다.
+이 저장소를 고치거나 나만 쓰는 스킬을 만들 때는 `bin/skills`를 씁니다. Python 3.9 이상이 필요합니다. Windows에서는 `python bin/skills …`로 실행하고, 링크를 만들 수 있게 개발자 모드를 켜세요.
 
 ```bash
 bin/skills new skill my-skill            # 공개
