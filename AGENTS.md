@@ -6,6 +6,7 @@
 - 커밋 전에 `bin/skills check`와 `python3 -m unittest discover -s tests`를 실행한다.
 - 클론한 뒤 `git config core.hooksPath .githooks`로 푸시 전 검사를 켠다. `--no-verify`로 건너뛰지 않는다. PR과 이슈의 제목과 본문은 훅이 검사하지 못하므로 직접 확인한다.
 - `bin/skills`는 Python 표준 라이브러리만 사용한다.
+- 설치 동작은 `install.sh`, `install.ps1`, `bin/skills` 세 곳에 있다. 하나를 바꾸면 나머지도 맞추고 `tests/test_install.py`에서 확인한다. `install.ps1`은 BOM이 있는 UTF-8로 저장한다.
 
 ## 커밋과 PR
 
